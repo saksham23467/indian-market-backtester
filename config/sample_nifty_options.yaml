@@ -1,0 +1,61 @@
+# Nifty index options (model book): `python -m backtester run --config config/sample_nifty_options.yaml`
+#
+# Uses synthetic daily NIFTY spot when `data.path` is null. The engine folds
+# OptionMultiLegBook PnL into equity via options_overlay; PerformanceReport.extras
+# includes `options_model_pnl`. Equity fills / num_trades may be zero.
+
+backtest:
+  start_date: "2023-01-02"
+  end_date: "2023-03-31"
+  initial_capital: 500000.0
+  base_currency: INR
+
+data:
+  source: csv
+  path: null
+  symbols:
+    - NIFTY
+  timezone: Asia/Kolkata
+
+strategy:
+  name: NiftyShortStraddle
+  params:
+    underlying: NIFTY
+    expiry: "2023-03-30"
+    implied_vol: 0.18
+    risk_free: 0.07
+    dividend_yield: 0.0
+    strike_step: 50.0
+    lots: 1
+    stop_loss_call_points: 120.0
+    stop_loss_put_points: 120.0
+    target_call_points: null
+    target_put_points: null
+
+execution:
+  slippage_bps: 5
+  fill_on: close
+  volume_participation: 0.25
+  cost_product: options
+  brokerage:
+    model: indian_discount
+    flat_per_order: 20.0
+    pct_per_order: 0.0003
+    delivery_brokerage_zero: true
+
+market:
+  exchange: NSE
+  timezone: Asia/Kolkata
+  session:
+    open: "09:15"
+    close: "15:30"
+
+risk: {}
+
+output:
+  directory: runs/sample_nifty_options
+  write_charts: false
+
+logging:
+  level: INFO
+  json: false

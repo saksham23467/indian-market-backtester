@@ -1,0 +1,42 @@
+# Walk-forward: rolling train / optimize, then OOS test on the next window.
+#
+#   python -m backtester walk-forward --config config/walk_forward.yaml
+#
+# Calendar-day windows (inclusive). Train and test never overlap; test always
+# follows train immediately. Outputs:
+#   - walk_forward_results.csv
+#   - walk_forward_report.html (warnings + combined OOS stats)
+
+base_config: sample_sma.yaml
+
+overrides:
+  strategy:
+    name: SMACrossover
+    params:
+      fast_window: 10
+      slow_window: 30
+      quantity: 2
+  output:
+    directory: runs/walk_forward_sma
+    write_charts: false
+
+walk_forward:
+  train_calendar_days: 200
+  test_calendar_days: 45
+  step_calendar_days: 45
+  anchor_start: null
+  output_directory: runs/wf_sma_demo
+  results_csv: walk_forward_results.csv
+  report_html: walk_forward_report.html
+  export_fold_artifacts: false
+
+optimization:
+  method: grid
+  objective: sharpe
+  random_trials: 20
+  seed: 42
+  export_trial_artifacts: false
+
+search_space:
+  fast_window: [8, 12]
+  slow_window: [28, 34]

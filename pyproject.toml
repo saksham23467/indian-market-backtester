@@ -1,0 +1,158 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backtester"
+version = "0.1.0"
+description = "Event-driven algorithmic trading backtesting engine for Indian markets (NSE/BSE)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Backtester Contributors" }]
+keywords = ["backtesting", "trading", "algorithmic-trading", "nse", "bse", "india"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "python-dateutil>=2.9",
+    "tzdata>=2024.1",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "black>=24.3",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "pandas-stubs>=2.2",
+    "types-PyYAML>=6.0",
+    "types-python-dateutil>=2.9",
+]
+zerodha = [
+    "kiteconnect>=4.0",
+]
+dashboard = [
+    "streamlit>=1.28",
+]
+
+[project.urls]
+Homepage = "https://example.com/backtester"
+Issues = "https://example.com/backtester/issues"
+
+[tool.setuptools.packages.find]
+include = ["backtester*"]
+exclude = ["backtester.tests*"]
+
+[tool.setuptools.package-data]
+"backtester.config" = ["*.yaml"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+include = '\.pyi?$'
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["backtester"]
+extend-exclude = ["build", "dist", ".venv", "dashboard"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "N",   # pep8-naming
+    "C4",  # flake8-comprehensions
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501", # handled by black
+    "RUF002", # market/finance docs use en-dashes and Greek symbols intentionally
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backtester/tests/*" = ["S101"]
+"backtester/examples/*" = ["T201"]
+"backtester/options/**/*.py" = ["N803", "N806"]  # S, K, T notation in pricing code
+"backtester/tests/test_options_black_scholes.py" = ["N806"]
+"backtester/strategy/base.py" = ["B027"]  # optional hooks on ABC, not abstract
+
+[tool.ruff.lint.isort]
+known-first-party = ["backtester"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["backtester/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["backtester"]
+omit = ["backtester/tests/*", "backtester/examples/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_untyped_decorators = true
+ignore_missing_imports = false
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["matplotlib.*", "yaml.*", "kiteconnect.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "backtester.tests.*"
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = "backtester.analytics.plotting"
+disable_error_code = ["arg-type", "union-attr"]
+
+[[tool.mypy.overrides]]
+module = "backtester.analytics.export"
+disable_error_code = ["arg-type"]
+
+[[tool.mypy.overrides]]
+module = [
+    "backtester.ticks.resample",
+    "backtester.ticks.load",
+    "backtester.data.synthetic",
+]
+disable_error_code = ["arg-type", "assignment", "attr-defined"]

@@ -1,0 +1,44 @@
+# Paper trading — tick CSV replay (no live broker connections).
+# Run: python -m backtester paper --config config/paper.yaml
+
+initial_capital: 1000000.0
+
+feed:
+  type: csv
+  path: ../examples/paper_sample_ticks.csv
+  format: auto
+
+symbols:
+  - NIFTY
+
+timezone: Asia/Kolkata
+
+strategy:
+  name: BuyAndHold
+  params:
+    quantity: 1
+
+execution:
+  slippage_bps: 0
+  volume_participation: 1.0
+  fill_reference: last_quote
+  synthetic_half_spread_bps: 5
+  cost_product: equity_intraday
+  brokerage:
+    model: zero
+    flat_per_order: 0.0
+    pct_per_order: 0.0
+    delivery_brokerage_zero: true
+
+risk: {}
+
+market:
+  exchange: NSE
+  timezone: Asia/Kolkata
+
+logging:
+  level: INFO
+  json: false
+
+paper:
+  logs_directory: ./runs/paper_logs

@@ -1,0 +1,107 @@
+# End-to-end SMA crossover example (see README walkthrough).
+#
+# data.path points at a non-shipping CSV; if the file is missing, the runner
+# falls back to deterministic synthetic NIFTY-basket OHLCV automatically.
+
+backtest:
+  start_date: "2023-01-02"
+  end_date: "2024-06-28"
+  initial_capital: 1000000.0
+  base_currency: INR
+
+data:
+  source: csv
+  path: data/nifty_sma_example.csv
+  symbols:
+    - RELIANCE
+    - TCS
+    - INFY
+  timezone: Asia/Kolkata
+
+strategy:
+  name: MovingAverageCross
+  params:
+    fast: 10
+    slow: 30
+    quantity: 2
+
+execution:
+  slippage_bps: 8
+  fill_on: close
+  volume_participation: 0.25
+  cost_product: equity_intraday
+  brokerage:
+    model: indian_discount
+    flat_per_order: 20.0
+    pct_per_order: 0.0003
+    delivery_brokerage_zero: true
+
+market:
+  exchange: NSE
+  timezone: Asia/Kolkata
+  session:
+    open: "09:15"
+    close: "15:30"
+
+risk:
+  max_position_size: 500
+  max_capital_per_trade: 400000.0
+  max_trades_per_day: 200
+  max_daily_loss_pct: null
+  max_total_drawdown_pct: null
+  consecutive_losses_for_cooldown: null
+  cooldown_after_losses_seconds: null
+  square_off_hour_ist: 15
+  square_off_minute_ist: 20
+
+output:
+  directory: runs/sma_example
+  write_charts: false
+
+logging:
+  level: INFO
+  json: false
+
+transaction_costs:
+  gst_rate: 0.18
+  sebi_inr_per_crore_turnover: 10.0
+  equity_delivery:
+    brokerage_flat_per_order: 0.0
+    brokerage_pct_on_turnover: 0.0
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.001
+    stt_sell_rate: 0.001
+    exchange_txn_rate_nse: 0.0000297
+    exchange_txn_rate_bse: 0.0000375
+    stamp_duty_buy_rate: 0.00015
+    stamp_duty_sell_rate: 0.0
+  equity_intraday:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.00025
+    exchange_txn_rate_nse: 0.0000297
+    exchange_txn_rate_bse: 0.0000375
+    stamp_duty_buy_rate: 0.00003
+    stamp_duty_sell_rate: 0.0
+  futures:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.000125
+    exchange_txn_rate_nse: 0.000019
+    exchange_txn_rate_bse: 0.000019
+    stamp_duty_buy_rate: 0.00002
+    stamp_duty_sell_rate: 0.0
+  options:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.000625
+    exchange_txn_rate_nse: 0.00053
+    exchange_txn_rate_bse: 0.00053
+    stamp_duty_buy_rate: 0.00003
+    stamp_duty_sell_rate: 0.0

@@ -1,0 +1,93 @@
+# Minimal sample for `python -m backtester run --config config/sample.yaml`
+# Uses built-in synthetic OHLCV (omit `data.path` or set to null).
+
+backtest:
+  start_date: "2023-01-02"
+  end_date: "2023-03-31"
+  initial_capital: 500000.0
+  base_currency: INR
+
+data:
+  source: csv
+  path: null
+  symbols:
+    - RELIANCE
+    - TCS
+  timezone: Asia/Kolkata
+
+strategy:
+  name: BuyAndHold
+  params:
+    quantity: 1
+
+execution:
+  slippage_bps: 5
+  fill_on: close
+  volume_participation: 0.25
+  cost_product: equity_intraday
+  brokerage:
+    model: indian_discount
+    flat_per_order: 20.0
+    pct_per_order: 0.0003
+    delivery_brokerage_zero: true
+
+market:
+  exchange: NSE
+  timezone: Asia/Kolkata
+  session:
+    open: "09:15"
+    close: "15:30"
+
+risk: {}
+
+output:
+  directory: runs/sample
+  write_charts: false
+
+logging:
+  level: INFO
+  json: false
+
+transaction_costs:
+  gst_rate: 0.18
+  sebi_inr_per_crore_turnover: 10.0
+  equity_delivery:
+    brokerage_flat_per_order: 0.0
+    brokerage_pct_on_turnover: 0.0
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.001
+    stt_sell_rate: 0.001
+    exchange_txn_rate_nse: 0.0000297
+    exchange_txn_rate_bse: 0.0000375
+    stamp_duty_buy_rate: 0.00015
+    stamp_duty_sell_rate: 0.0
+  equity_intraday:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.00025
+    exchange_txn_rate_nse: 0.0000297
+    exchange_txn_rate_bse: 0.0000375
+    stamp_duty_buy_rate: 0.00003
+    stamp_duty_sell_rate: 0.0
+  futures:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.000125
+    exchange_txn_rate_nse: 0.000019
+    exchange_txn_rate_bse: 0.000019
+    stamp_duty_buy_rate: 0.00002
+    stamp_duty_sell_rate: 0.0
+  options:
+    brokerage_flat_per_order: 20.0
+    brokerage_pct_on_turnover: 0.0003
+    use_min_of_flat_and_pct: true
+    stt_buy_rate: 0.0
+    stt_sell_rate: 0.000625
+    exchange_txn_rate_nse: 0.00053
+    exchange_txn_rate_bse: 0.00053
+    stamp_duty_buy_rate: 0.00003
+    stamp_duty_sell_rate: 0.0
